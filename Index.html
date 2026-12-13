@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StepSolve</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#f3f6f1;color:#1d2a24;font-family:Georgia,serif;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.9rem;margin:8px 0 4px}
+.sub{margin:0 0 20px;color:#5d6b63;font-family:sans-serif}
+.tabs{display:flex;gap:8px;margin-bottom:14px;font-family:sans-serif}
+.tab{flex:1;padding:10px 6px;border:1px solid #d5ddd3;background:#fff;border-radius:10px;font-size:.95rem}
+.tab.on{background:#1f5f4a;color:#fff;font-weight:600}
+textarea{width:100%;box-sizing:border-box;min-height:130px;padding:14px;border:1px solid #d5ddd3;border-radius:12px;font-size:1.05rem}
+button.solve{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#1f5f4a;color:#fff;font-size:1rem;font-weight:600}
+#answer{display:none;margin-top:22px;padding:18px;border-left:4px solid #1f5f4a;background:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>StepSolve</h1>
+<p class="sub">Pick a subject, type your homework problem, and press Solve.</p>
+<div class="tabs">
+<button class="tab on" onclick="pick(this,'Math')">Math</button>
+<button class="tab" onclick="pick(this,'Physics')">Physics</button>
+<button class="tab" onclick="pick(this,'Chemistry')">Chemistry</button>
+</div>
+<textarea id="q" placeholder="Example: Solve 2x + 6 = 14"></textarea>
+<button class="solve" onclick="go()">Solve</button>
+<div id="answer"></div>
+</main>
+<script>
+var subject="Math";
+function pick(b,s){subject=s;document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on")});b.classList.add("on")}
+function go(){
+var t=document.getElementById("q").value.trim();
+var a=document.getElementById("answer");
+a.style.display="block";
+a.textContent=t?subject+" problem received: "+t+" (AI answer coming soon)":"Please type a problem first.";
+}
+</script>
+</body>
+</html>
