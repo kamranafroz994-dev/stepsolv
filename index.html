@@ -2,43 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>StepSolve</title>
+<title>StepSolve Chat</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{margin:0;background:#f3f6f1;color:#1d2a24;font-family:Georgia,serif;line-height:1.55}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.9rem;margin:8px 0 4px}
-.sub{margin:0 0 20px;color:#5d6b63;font-family:sans-serif}
-.tabs{display:flex;gap:8px;margin-bottom:14px;font-family:sans-serif}
-.tab{flex:1;padding:10px 6px;border:1px solid #d5ddd3;background:#fff;border-radius:10px;font-size:.95rem}
-.tab.on{background:#1f5f4a;color:#fff;font-weight:600}
-textarea{width:100%;box-sizing:border-box;min-height:130px;padding:14px;border:1px solid #d5ddd3;border-radius:12px;font-size:1.05rem}
-button.solve{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#1f5f4a;color:#fff;font-size:1rem;font-weight:600}
-#answer{display:none;margin-top:22px;padding:18px;border-left:4px solid #1f5f4a;background:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f1;font-family:Georgia,serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#1f5f4a;color:#fff;font-family:sans-serif}
+header h1{margin:0;font-size:1.2rem;flex:1}
+header button{background:transparent;border:1px solid #fff;color:#fff;border-radius:8px;padding:6px 10px}
+#chat{flex:1;overflow-y:auto;padding:14px}
+.msg{margin:10px 0;padding:12px 14px;border-radius:14px;white-space:pre-wrap;max-width:90%}
+.me{background:#1f5f4a;color:#fff;margin-left:auto}
+.ai{background:#fff;border:1px solid #d5ddd3}
+.hint{color:#5d6b63;font-family:sans-serif;text-align:center;margin-top:30px}
+form{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #d5ddd3}
+form input[type=text]{flex:1;padding:12px;border:1px solid #d5ddd3;border-radius:22px;font-size:1rem}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid #d5ddd3;background:#f3f6f1;font-size:1.2rem}
+.send{padding:0 16px;border:0;border-radius:22px;background:#1f5f4a;color:#fff;font-size:1rem}
+#hist{display:none;position:fixed;inset:0;background:#fff;padding:16px;overflow-y:auto;font-family:sans-serif}
+.h{padding:12px;border-bottom:1px solid #d5ddd3}
 </style>
 </head>
 <body>
-<main>
+<header>
 <h1>StepSolve</h1>
-<p class="sub">Pick a subject, type your homework problem, and press Solve.</p>
-<div class="tabs">
-<button class="tab on" onclick="pick(this,'Math')">Math</button>
-<button class="tab" onclick="pick(this,'Physics')">Physics</button>
-<button class="tab" onclick="pick(this,'Chemistry')">Chemistry</button>
-</div>
-<textarea id="q" placeholder="Example: Solve 2x + 6 = 14"></textarea>
-<button class="solve" onclick="go()">Solve</button>
-<div id="answer"></div>
-</main>
+<button onclick="showHist()">History</button>
+<button onclick="newChat()">New</button>
+</header>
+<div id="chat"><p class="hint">Ask any Math, Physics or Chemistry question.</p></div>
+<form onsubmit="return send(event)">
+<button type="button" class="icon" onclick="document.getElementById('cam').click()">&#128247;</button>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="photo(this)">
+<button type="button" class="icon" onclick="mic()">&#127908;</button>
+<input type="text" id="q" placeholder="Type your question" autocomplete="off">
+<button class="send">Send</button>
+</form>
+<div id="hist"><button onclick="hideHist()">Close</button><h2>Previous questions</h2><div id="hlist"></div></div>
 <script>
-var subject="Math";
-function pick(b,s){subject=s;document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on")});b.classList.add("on")}
-function go(){
-var t=document.getElementById("q").value.trim();
-var a=document.getElementById("answer");
-a.style.display="block";
-a.textContent=t?subject+" problem received: "+t+" (AI answer coming soon)":"Please type a problem first.";
+var KEY="stepsolve_history";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+function add(role,text){
+var c=document.getElementById("chat");
+var h=c.querySelector(".hint");if(h)h.remove();
+var d=document.createElement("div");d.className="msg "+role;d.textContent=text;
+c.appendChild(d);c.scrollTop=c.scrollHeight;
 }
+function send(e){
+e.preventDefault();
+var i=document.getElementById("q");var t=i.value.trim();
+if(!t)return false;
+add("me",t);
+var h=load();h.unshift({q:t,time:new Date().toLocaleString()});
+localStorage.setItem(KEY,JSON.stringify(h.slice(0,50)));
+add("ai","AI answer coming soon. Your question is saved in History.");
+i.value="";return false;
+}
+function mic(){
+var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){alert("Voice typing needs Chrome.");return}
+var r=new R();r.lang="en-IN";
+r.onresult=function(ev){document.getElementById("q").value=ev.results[0][0].transcript};
+r.start();
+}
+function photo(inp){
+if(inp.files&&inp.files[0]){add("me","[Photo added]");add("ai","Photo reading will work once the AI is connected.")}
+}
+function showHist(){
+var l=document.getElementById("hlist");l.innerHTML="";
+var h=load();
+if(!h.length){l.textContent="No questions yet."}
+h.forEach(function(x){
+var d=document.createElement("div");d.className="h";d.textContent=x.q+" ("+x.time+")";
+d.onclick=function(){document.getElementById("q").value=x.q;hideHist()};
+l.appendChild(d);
+});
+document.getElementById("hist").style.display="block";
+}
+function hideHist(){document.getElementById("hist").style.display="none"}
+function newChat(){document.getElementById("chat").innerHTML='<p class="hint">Ask any Math, Physics or Chemistry question.</p>'}
 </script>
 </body>
 </html>
